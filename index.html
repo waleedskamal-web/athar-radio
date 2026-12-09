@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e5548">
+  <title>إذاعة القرآن الكريم — بث مباشر | أثر العلم</title>
+  <meta name="description" content="استمع إلى إذاعة القرآن الكريم من القاهرة وقناة القرآن الكريم السعودية بثاً مباشراً داخل تيليجرام عبر بوت أثر العلم.">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+  <style>
+    :root{
+      --teal:#0e5548; --teal-2:#0f5b4e; --teal-dark:#0b4a3e;
+      --cream:#f8f6f1; --mint:#e3efeb; --ink:#17332d; --muted:#5d746d;
+      --white:#fff; --danger:#b42318; --shadow:0 18px 45px rgba(11,74,62,.16);
+    }
+    *{box-sizing:border-box}
+    html{min-height:100%;background:var(--cream)}
+    body{
+      margin:0;min-height:100vh;color:var(--ink);
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%,rgba(227,239,235,.95),transparent 34rem),
+        linear-gradient(180deg,#fbfaf6 0%,var(--cream) 55%,#eef4f1 100%);
+      padding:max(18px,env(safe-area-inset-top)) 16px max(22px,env(safe-area-inset-bottom));
+    }
+    .wrap{width:min(620px,100%);margin:0 auto}
+    .brand{display:flex;align-items:center;gap:12px;margin:2px 2px 16px}
+    .brand img{width:58px;height:58px;border-radius:18px;box-shadow:0 8px 24px rgba(11,74,62,.18);background:var(--white)}
+    .brand small{display:block;color:var(--muted);font-weight:700;margin-bottom:2px}
+    .brand strong{font-size:1.35rem;color:var(--teal-dark)}
+    .card{background:rgba(255,255,255,.92);border:1px solid rgba(14,85,72,.12);border-radius:28px;box-shadow:var(--shadow);overflow:hidden}
+    .hero{padding:22px 22px 16px;text-align:center}
+    .live{display:inline-flex;align-items:center;gap:8px;background:#fff1f0;color:var(--danger);border:1px solid #ffd6d2;border-radius:999px;padding:6px 12px;font-weight:800;font-size:.88rem}
+    .dot{width:9px;height:9px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 0 rgba(180,35,24,.45);animation:pulse 1.8s infinite}
+    @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(180,35,24,0)}100%{box-shadow:0 0 0 0 rgba(180,35,24,0)}}
+    h1{font-size:clamp(1.65rem,7vw,2.35rem);line-height:1.35;margin:14px 0 8px;color:var(--teal-dark)}
+    .subtitle{margin:0;color:var(--muted);line-height:1.8}
+    .screen{margin:4px 18px 0;border-radius:22px;overflow:hidden;background:var(--teal-dark);aspect-ratio:16/9;position:relative}
+    video{width:100%;height:100%;display:block;object-fit:cover;background:var(--teal-dark)}
+    .screen::after{content:"";position:absolute;inset:auto 0 0;height:42%;background:linear-gradient(transparent,rgba(5,35,29,.55));pointer-events:none}
+    .station-name{position:absolute;z-index:1;right:16px;left:16px;bottom:13px;color:#fff;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.45);text-align:center}
+    .controls{padding:20px 20px 8px;text-align:center}
+    .play{
+      width:92px;height:92px;border:0;border-radius:50%;cursor:pointer;color:#fff;
+      background:linear-gradient(145deg,var(--teal-2),var(--teal-dark));
+      box-shadow:0 14px 32px rgba(14,85,72,.34);font-size:2.35rem;line-height:1;
+      display:inline-grid;place-items:center;transition:transform .15s ease,box-shadow .15s ease;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .play:active{transform:scale(.96)}
+    .play:disabled{opacity:.65;cursor:wait}
+    .status{min-height:30px;margin:13px 0 2px;color:var(--teal);font-weight:800;line-height:1.7}
+    .hint{margin:0;color:var(--muted);font-size:.92rem;line-height:1.8}
+    .stations{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:18px}
+    .station{
+      appearance:none;border:2px solid transparent;background:var(--mint);color:var(--teal-dark);
+      border-radius:20px;padding:15px 12px;cursor:pointer;text-align:right;font:inherit;
+      transition:border-color .15s ease,background .15s ease,transform .15s ease;
+    }
+    .station:active{transform:scale(.985)}
+    .station.active{background:#fff;border-color:var(--teal);box-shadow:0 10px 26px rgba(14,85,72,.13)}
+    .station b{display:block;line-height:1.65;margin-bottom:5px}
+    .station span{display:block;color:var(--muted);font-size:.84rem;line-height:1.65}
+    .volume{display:flex;align-items:center;gap:12px;padding:0 22px 18px;color:var(--teal-dark);font-weight:800}
+    input[type=range]{flex:1;accent-color:var(--teal);height:28px}
+    .source{margin:0 18px 18px;background:var(--cream);border:1px solid rgba(14,85,72,.1);border-radius:18px;padding:14px 16px;color:var(--muted);line-height:1.85;font-size:.92rem}
+    .source a{color:var(--teal);font-weight:800;text-decoration:none}
+    .footer{text-align:center;color:var(--muted);line-height:1.9;padding:18px 12px 0;font-size:.94rem}
+    .footer strong{color:var(--teal-dark)}
+    @media (max-width:430px){
+      .stations{grid-template-columns:1fr}
+      .hero{padding-inline:16px}.screen{margin-inline:12px}.controls{padding-inline:14px}
+    }
+    @media (prefers-reduced-motion:reduce){.dot{animation:none}.play,.station{transition:none}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="brand">
+      <img src="avatar.png" alt="شعار أثر العلم">
+      <div><small>بوت دروس المشايخ</small><strong>أثر العلم 🌿</strong></div>
+    </header>
+
+    <section class="card" aria-label="مشغّل إذاعة القرآن الكريم">
+      <div class="hero">
+        <span class="live"><span class="dot" aria-hidden="true"></span> بث مباشر</span>
+        <h1>إذاعة القرآن الكريم</h1>
+        <p class="subtitle">استمع الآن من داخل تيليجرام، من المصدر الرسمي مباشرة.</p>
+      </div>
+
+      <div class="screen">
+        <video id="player" poster="avatar.png" playsinline preload="none" aria-label="بث إذاعة القرآن الكريم"></video>
+        <div class="station-name" id="stationName">إذاعة القرآن الكريم من القاهرة</div>
+      </div>
+
+      <div class="controls">
+        <button class="play" id="playButton" type="button" aria-label="تشغيل الإذاعة">▶</button>
+        <p class="status" id="status" role="status" aria-live="polite">اضغط زر التشغيل لبدء الاستماع</p>
+        <p class="hint">أبقِ هذه النافذة مفتوحة أثناء الاستماع؛ إغلاقها قد يوقف البث.</p>
+      </div>
+
+      <div class="stations" role="group" aria-label="اختيار الإذاعة">
+        <button class="station active" type="button" data-station="cairo" aria-pressed="true">
+          <b>🇪🇬 إذاعة القرآن الكريم من القاهرة</b>
+          <span>البث الرسمي • استهلاك بيانات أخف</span>
+        </button>
+        <button class="station" type="button" data-station="saudi" aria-pressed="false">
+          <b>🕋 قناة القرآن الكريم السعودية</b>
+          <span>من الحرم المكي • جودة عالية واستهلاك بيانات أكبر</span>
+        </button>
+      </div>
+
+      <label class="volume" for="volume">
+        <span aria-hidden="true">🔊</span>
+        <input id="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="مستوى الصوت">
+      </label>
+
+      <p class="source" id="sourceCredit"></p>
+    </section>
+
+    <footer class="footer">
+      <strong>صدقة جارية عن وليد وعائلته (والده ووالدته وزوجته وأولاده)</strong><br>
+      لا تنسوهم من صالح دعائكم 🤲
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+      const stations = {
+        cairo: {
+          name: 'إذاعة القرآن الكريم من القاهرة',
+          stream: 'https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8',
+          source: 'المصدر الرسمي: إذاعة القرآن الكريم من القاهرة — misrquran.gov.eg',
+          page: 'https://misrquran.gov.eg/home',
+          pageLabel: 'فتح موقع الإذاعة الرسمي'
+        },
+        saudi: {
+          name: 'قناة القرآن الكريم السعودية — الحرم المكي',
+          stream: 'https://live.kwikmotion.com/sbrksaquranradiolive/srpksaquranradio/playlist.m3u8',
+          source: 'المصدر الرسمي: منصة الأولى التابعة لهيئة الإذاعة والتلفزيون السعودية',
+          page: 'https://aloula.sba.sa/live/quran',
+          pageLabel: 'فتح منصة الأولى الرسمية'
+        }
+      };
+
+      const player = document.getElementById('player');
+      const playButton = document.getElementById('playButton');
+      const status = document.getElementById('status');
+      const stationName = document.getElementById('stationName');
+      const sourceCredit = document.getElementById('sourceCredit');
+      const volume = document.getElementById('volume');
+      const stationButtons = [...document.querySelectorAll('[data-station]')];
+      const requested = new URLSearchParams(location.search).get('station');
+      let current = stations[requested] ? requested : 'cairo';
+      let hls = null;
+      let wantsPlay = false;
+      let networkRetries = 0;
+
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+        if (tg.setHeaderColor) tg.setHeaderColor('#0e5548');
+        if (tg.setBackgroundColor) tg.setBackgroundColor('#f8f6f1');
+      }
+
+      function setStatus(text) { status.textContent = text; }
+      function setButton() {
+        const playing = !player.paused && !player.ended;
+        playButton.textContent = playing ? '❚❚' : '▶';
+        playButton.setAttribute('aria-label', playing ? 'إيقاف الإذاعة مؤقتاً' : 'تشغيل الإذاعة');
+      }
+      function updateStationUI() {
+        const station = stations[current];
+        stationName.textContent = station.name;
+        sourceCredit.innerHTML = '';
+        sourceCredit.append(document.createTextNode(station.source + ' • '));
+        const link = document.createElement('a');
+        link.href = station.page;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = station.pageLabel;
+        sourceCredit.append(link);
+        stationButtons.forEach(button => {
+          const active = button.dataset.station === current;
+          button.classList.toggle('active', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
+        if ('mediaSession' in navigator) {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: station.name,
+            artist: 'أثر العلم — بث مباشر',
+            artwork: [{ src: new URL('avatar.png', location.href).href, sizes: '1024x1024', type: 'image/png' }]
+          });
+        }
+      }
+      function destroyHls() {
+        if (hls) { hls.destroy(); hls = null; }
+      }
+      function loadStation(autoplay) {
+        wantsPlay = Boolean(autoplay);
+        networkRetries = 0;
+        destroyHls();
+        player.pause();
+        player.removeAttribute('src');
+        player.load();
+        updateStationUI();
+        const stream = stations[current].stream;
+
+        if (player.canPlayType('application/vnd.apple.mpegurl')) {
+          player.src = stream;
+        } else if (window.Hls && Hls.isSupported()) {
+          hls = new Hls({
+            enableWorker: true,
+            lowLatencyMode: false,
+            backBufferLength: 30,
+            maxBufferLength: 30,
+            maxMaxBufferLength: 60
+          });
+          hls.loadSource(stream);
+          hls.attachMedia(player);
+          hls.on(Hls.Events.ERROR, (_event, data) => {
+            if (!data.fatal) return;
+            if (data.type === Hls.ErrorTypes.NETWORK_ERROR && networkRetries < 3) {
+              networkRetries += 1;
+              setStatus('انقطع الاتصال لحظياً… جارٍ إعادة المحاولة');
+              setTimeout(() => hls && hls.startLoad(), 1200 * networkRetries);
+            } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+              setStatus('جارٍ إصلاح التشغيل…');
+              hls.recoverMediaError();
+            } else {
+              wantsPlay = false;
+              playButton.disabled = false;
+              setStatus('تعذّر تشغيل البث الآن. جرّب مرة أخرى أو افتح المصدر الرسمي بالأسفل.');
+              setButton();
+            }
+          });
+        } else {
+          setStatus('متصفحك لا يدعم تشغيل البث هنا. افتح المصدر الرسمي بالأسفل.');
+          playButton.disabled = true;
+          return;
+        }
+        playButton.disabled = false;
+        if (wantsPlay) play();
+        else setStatus('اضغط زر التشغيل لبدء الاستماع');
+        setButton();
+      }
+      async function play() {
+        wantsPlay = true;
+        playButton.disabled = true;
+        setStatus('جارٍ الاتصال بالبث المباشر…');
+        try {
+          await player.play();
+          networkRetries = 0;
+          setStatus('يُبث الآن مباشرة 🌿');
+        } catch (error) {
+          wantsPlay = false;
+          setStatus('لم يبدأ التشغيل. اضغط زر التشغيل مرة أخرى.');
+        } finally {
+          playButton.disabled = false;
+          setButton();
+        }
+      }
+      function pause() {
+        wantsPlay = false;
+        player.pause();
+        setStatus('توقف البث مؤقتاً');
+        setButton();
+      }
+
+      playButton.addEventListener('click', () => {
+        if (player.paused) play(); else pause();
+      });
+      stationButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          if (button.dataset.station === current && !player.paused) return;
+          const shouldPlay = wantsPlay || !player.paused;
+          current = button.dataset.station;
+          loadStation(shouldPlay);
+        });
+      });
+      volume.addEventListener('input', () => { player.volume = Number(volume.value); });
+      player.addEventListener('playing', () => { setStatus('يُبث الآن مباشرة 🌿'); setButton(); });
+      player.addEventListener('waiting', () => { if (wantsPlay) setStatus('جارٍ تحميل البث…'); });
+      player.addEventListener('pause', setButton);
+      player.addEventListener('error', () => {
+        if (wantsPlay) setStatus('تعذّر تشغيل البث الآن. جرّب مرة أخرى أو افتح المصدر الرسمي بالأسفل.');
+        setButton();
+      });
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.setActionHandler('play', play);
+        navigator.mediaSession.setActionHandler('pause', pause);
+      }
+      window.addEventListener('beforeunload', destroyHls);
+      loadStation(false);
+    })();
+  </script>
+</body>
+</html>
